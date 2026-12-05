@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Máy CPM Khớp Gối - Hệ Thống Điều Khuển Y Tế</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        medical: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0284c7',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+
+        /* Custom Slider Styling */
+        .custom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #0284c7;
+            cursor: pointer;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+            transition: all 0.2s ease;
+        }
+
+        .custom-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #38bdf8;
+        }
+
+        /* Emergency Pulse Effect */
+        .pulse-red {
+            animation: pulse-red-anim 1.2s infinite;
+        }
+
+        @keyframes pulse-red-anim {
+            0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.8); }
+            70% { box-shadow: 0 0 0 18px rgba(225, 29, 72, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+        }
+
+        /* Glassmorphism Panels */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Smooth canvas render border */
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col justify-between selection:bg-medical-500 selection:text-white">
+
+    <!-- HEADER / NAVIGATION BAR -->
+    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40 shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-medical-700 to-sky-500 text-white flex items-center justify-center font-black text-xl shadow-lg shadow-sky-500/20">
+                        <i class="fa-solid fa-person-walking-with-cane"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-black text-lg text-white leading-tight tracking-wide">MÁY CPM KHỚP GỐI</h1>
+                        <p class="text-[11px] text-sky-400 font-semibold">Continuous Passive Motion - Kinematics Simulator</p>
+                    </div>
+                </div>
+
+                <!-- Connection Status & User Actions -->
+                <div id="header-user-info" class="hidden flex items-center space-x-4">
+                    <div class="flex items-center space-x-2 bg-emerald-950/80 text-emerald-400 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-emerald-500/30">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="hidden sm:inline">Máy CPM (Sẵn sàng)</span>
+                        <span class="sm:hidden">Ready</span>
+                    </div>
+                    <button onclick="logout()" class="text-slate-400 hover:text-rose-400 text-xs font-bold transition flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span class="hidden sm:inline">Đăng xuất</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow container mx-auto px-4 py-6 max-w-7xl">
+
+        <!-- ==================== 1. MÀN HÌNH ĐĂNG NHẬP ==================== -->
+        <section id="login-section" class="max-w-md mx-auto my-8 sm:my-14">
+            <div class="glass-panel rounded-3xl shadow-2xl overflow-hidden border border-slate-700/60">
+                <div class="bg-gradient-to-r from-medical-800 via-sky-900 to-slate-900 p-8 text-center border-b border-slate-700/50">
+                    <div class="w-16 h-16 bg-sky-500/10 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-sky-400/30 shadow-inner">
+                        <i class="fa-solid fa-user-doctor text-3xl text-sky-400"></i>
+                    </div>
+                    <h2 class="text-2xl font-black text-white tracking-wide">Đăng Nhập Điều Khiển</h2>
+                    <p class="text-sky-200 text-xs mt-1">Kết nối hệ thống điều khiển máy CPM tập khớp gối</p>
+                </div>
+
+                <div class="p-6 sm:p-8 space-y-6">
+                    <!-- Quick Fill Info Box -->
+                    <div class="p-4 bg-sky-950/60 border border-sky-800/60 rounded-2xl text-xs text-sky-200 shadow-inner">
+                        <div class="flex items-center justify-between font-bold mb-2 text-sky-400">
+                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-key"></i> Tài khoản đăng nhập demo:</span>
+                            <span class="bg-sky-900 text-sky-200 px-2 py-0.5 rounded text-[10px]">Chính thức</span>
+                        </div>
+                        <div class="font-mono text-[11px] bg-slate-950/80 p-2.5 rounded-xl border border-sky-900/50 space-y-1 text-slate-300">
+                            <div class="flex justify-between"><span>Email/SĐT:</span> <strong class="text-white">tranduy190510@gmail.com</strong></div>
+                            <div class="flex justify-between"><span>Mật khẩu:</span> <strong class="text-white">123456789</strong></div>
+                        </div>
+                        <button type="button" onclick="fillDemoCredentials()" class="mt-3 w-full py-2 bg-sky-600/30 hover:bg-sky-600/50 text-sky-300 hover:text-white rounded-xl text-xs font-bold transition border border-sky-500/30 flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-bolt text-amber-400"></i> Click để tự động điền thông tin
+                        </button>
+                    </div>
+
+                    <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">Email hoặc Số điện thoại</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                    <i class="fa-solid fa-envelope"></i>
+                                </span>
+                                <input type="text" id="login-email" required
+                                    class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 text-sm text-white transition outline-none"
+                                    placeholder="tranduy190510@gmail.com">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">Mật khẩu</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                    <i class="fa-solid fa-lock"></i>
+                                </span>
+                                <input type="password" id="login-password" required
+                                    class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 text-sm text-white transition outline-none"
+                                    placeholder="••••••••">
+                            </div>
+                        </div>
+
+                        <div id="login-error" class="hidden p-3 bg-rose-950/80 text-rose-300 rounded-xl text-xs font-medium border border-rose-800 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-exclamation text-rose-400"></i> Email hoặc mật khẩu không chính xác!
+                        </div>
+
+                        <button type="submit" 
+                            class="w-full bg-gradient-to-r from-medical-600 to-sky-600 hover:from-medical-500 hover:to-sky-500 text-white font-black py-3.5 rounded-xl shadow-lg shadow-sky-600/30 transition duration-200 flex items-center justify-center gap-2 text-sm tracking-wide">
+                            <span>VÀO TRANG ĐIỀU KHIỂN MÁY</span>
+                            <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 2. MÀN HÌNH ĐIỀU KHIỂN CHÍNH (DASHBOARD) ==================== -->
+        <section id="dashboard-section" class="hidden space-y-6">
+
+            <!-- THÔNG BÁO DỪNG KHẨN CẤP (EMERGENCY ALERT BANNER) -->
+            <div id="emergency-alert" class="hidden bg-rose-900 border-2 border-rose-500 text-white p-4 sm:p-5 rounded-2xl shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4 animate-pulse">
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-rose-600/40 border border-rose-400/50 rounded-2xl flex items-center justify-center text-3xl shrink-0">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-300"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-black text-lg tracking-wide text-rose-100">ĐÃ KÍCH HOẠT HỦY KHẨN CẤP!</h4>
+                        <p class="text-xs text-rose-200">Động cơ máy CPM đã bị khóa lập tức. Đảm bảo an toàn cho bệnh nhân trước khi mở lại.</p>
+                    </div>
+                </div>
+                <button onclick="resetEmergency()" class="w-full sm:w-auto bg-white hover:bg-slate-100 text-rose-900 px-5 py-2.5 rounded-xl text-xs font-black shadow-lg transition tracking-wide shrink-0">
+                    <i class="fa-solid fa-rotate-left mr-1"></i> KHÔI PHỤC AN TOÀN
+                </button>
+            </div>
+
+            <!-- MAIN GRID SYSTEM -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- CỘT TRÁI: THÔNG TIN BỆNH NHÂN & THIẾT LẬP THÔNG SỐ (5 Cols) -->
+                <div class="lg:col-span-5 space-y-6">
+
+                    <!-- HỒ SƠ BỆNH NHÂN -->
+                    <div class="glass-panel rounded-2xl p-5 shadow-lg space-y-4">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                            <h3 class="font-extrabold text-white text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-id-card text-sky-400"></i>
+                                Thông Tin Bệnh Nhân
+                            </h3>
+                            <span class="text-[10px] font-bold text-sky-400 bg-sky-950/80 border border-sky-800 px-2.5 py-1 rounded-full">Hồ sơ active</span>
+                        </div>
+
+                        <div class="space-y-3.5">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 mb-1">Tên bệnh nhân:</label>
+                                <input type="text" id="patient-name" value="Nguyễn Văn An"
+                                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white focus:ring-2 focus:ring-sky-500 outline-none">
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-3">
+                                <div class="col-span-1">
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Tuổi:</label>
+                                    <input type="number" id="patient-age" value="45" min="1" max="120"
+                                        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm font-bold text-white focus:ring-2 focus:ring-sky-500 outline-none">
+                                </div>
+                                <div class="col-span-2">
+                                    <label class="block text-xs font-semibold text-slate-300 mb-1">Yêu cầu điều trị:</label>
+                                    <select id="treatment-type" onchange="updatePresetByTreatment()"
+                                        class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm font-bold text-sky-400 focus:ring-2 focus:ring-sky-500 outline-none cursor-pointer">
+                                        <option value="ACL">ACL (Dây chằng chéo trước)</option>
+                                        <option value="TK">Thay khớp gối (TKA)</option>
+                                        <option value="GBC">Gân bánh chè (Patellar)</option>
+                                        <option value="PCL">PCL (Dây chằng chéo sau)</option>
+                                        <option value="MCL">MCL (Dây chằng bên trong)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- THIẾT LẬP GÓC ĐỘ VÀ TỐC ĐỘ CPM -->
+                    <div class="glass-panel rounded-2xl p-5 shadow-lg space-y-5">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                            <h3 class="font-extrabold text-white text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-sliders text-sky-400"></i>
+                                Thiết Lập Góc Độ & Tốc Độ (Máy CPM)
+                            </h3>
+                            <span class="text-[11px] font-bold text-slate-400 bg-slate-800 px-2 py-0.5 rounded">0° - 120°</span>
+                        </div>
+
+                        <!-- GÓC DUỠI (EXTENSION) -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between items-center">
+                                <label class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                                    <span class="w-3 h-3 rounded-full bg-emerald-400 inline-block shadow"></span>
+                                    Góc Duỗi (Extension Min)
+                                </label>
+                                <span class="text-sm font-black text-emerald-400 font-mono bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800" id="val-ext">0°</span>
+                            </div>
+                            <input type="range" id="slider-ext" min="0" max="120" value="0" step="5"
+                                oninput="syncAngles('ext')"
+                                class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer custom-slider">
+                            <div class="flex justify-between text-[10px] text-slate-400 font-medium">
+                                <span>0° (Duỗi thẳng)</span>
+                                <span>60°</span>
+                                <span>120°</span>
+                            </div>
+                        </div>
+
+                        <!-- GÓC CO (FLEXION) -->
+                        <div class="space-y-1.5">
+                            <div class="flex justify-between items-center">
+                                <label class="text-xs font-bold text-slate-300 flex items-center gap-1.5">
+                                    <span class="w-3 h-3 rounded-full bg-sky-500 inline-block shadow"></span>
+                                    Góc Co (Flexion Max)
+                                </label>
+                                <span class="text-sm font-black text-sky-400 font-mono bg-slate-950 px-2.5 py-1 rounded-lg border border-slate-800" id="val-flex">90°</span>
+                            </div>
+                            <input type="range" id="slider-flex" min="0" max="120" value="90" step="5"
+                                oninput="syncAngles('flex')"
+                                class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer custom-slider">
+                            <div class="flex justify-between text-[10px] text-slate-400 font-medium">
+                                <span>0°</span>
+                                <span>60°</span>
+                                <span>120° (Gập tối đa)</span>
+                            </div>
+                        </div>
+
+                        <!-- CẤU HÌNH TỐC ĐỘ Y TẾ -->
+                        <div class="pt-3 border-t border-slate-800 space-y-2">
+                            <div class="flex justify-between items-center">
+                                <label class="text-xs font-bold text-slate-300">Tốc Độ Vận Hành (Speed Level):</label>
+                                <span id="speed-label" class="text-xs font-extrabold text-sky-400">Level 3 (90°/phút)</span>
+                            </div>
+                            <div class="grid grid-cols-5 gap-1.5">
+                                <button type="button" onclick="setSpeed(1)" class="speed-btn py-2 text-xs font-bold rounded-xl border border-slate-700 bg-slate-950 text-slate-400 hover:border-sky-500 transition">Level 1</button>
+                                <button type="button" onclick="setSpeed(2)" class="speed-btn py-2 text-xs font-bold rounded-xl border border-slate-700 bg-slate-950 text-slate-400 hover:border-sky-500 transition">Level 2</button>
+                                <button type="button" onclick="setSpeed(3)" class="speed-btn py-2 text-xs font-bold rounded-xl border border-sky-500 bg-sky-950 text-sky-400 transition">Level 3</button>
+                                <button type="button" onclick="setSpeed(4)" class="speed-btn py-2 text-xs font-bold rounded-xl border border-slate-700 bg-slate-950 text-slate-400 hover:border-sky-500 transition">Level 4</button>
+                                <button type="button" onclick="setSpeed(5)" class="speed-btn py-2 text-xs font-bold rounded-xl border border-slate-700 bg-slate-950 text-slate-400 hover:border-sky-500 transition">Level 5</button>
+                            </div>
+                        </div>
+
+                        <!-- THỜI GIAN DỪNG VÀ LIỆU TRÌNH -->
+                        <div class="pt-3 border-t border-slate-800 grid grid-cols-2 gap-3 text-xs">
+                            <div>
+                                <label class="block font-semibold text-slate-400 mb-1">Dwell Time (Tạm dừng góc):</label>
+                                <select id="dwell-time" class="w-full border border-slate-700 rounded-xl px-2.5 py-2 bg-slate-950 text-white font-bold outline-none">
+                                    <option value="0">0 Giây (Liên tục)</option>
+                                    <option value="3" selected>3 Giây (Khuyên dùng)</option>
+                                    <option value="5">5 Giây</option>
+                                    <option value="10">10 Giây</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-semibold text-slate-400 mb-1">Thời gian bài tập:</label>
+                                <select id="session-duration" class="w-full border border-slate-700 rounded-xl px-2.5 py-2 bg-slate-950 text-white font-bold outline-none">
+                                    <option value="30">30 giây (Demo siêu nhanh)</option>
+                                    <option value="60">1 phút (Test mẫu)</option>
+                                    <option value="900">15 phút</option>
+                                    <option value="1800" selected>30 phút (Tiêu chuẩn)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CỘT PHẢI: MỤC SIMULATION (MÔ PHỎNG ĐỘNG LỰC HỌC TẠO HÌNH THEO ẢNH GỐC) (7 Cols) -->
+                <div class="lg:col-span-7 space-y-6">
+
+                    <!-- SIMULATION CONTAINER -->
+                    <div class="glass-panel rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+                        <div class="flex justify-between items-center mb-3">
+                            <div>
+                                <h3 class="font-extrabold text-white text-sm flex items-center gap-2">
+                                    <i class="fa-solid fa-vr-cardboard text-sky-400"></i>
+                                    Mục Simulation (Mô Phỏng Chuyển Động Mẫu)
+                                </h3>
+                                <p class="text-xs text-slate-400">Cơ cấu 4 khâu/con trượt (Crank-slider) chính xác theo thiết bị thực tế</p>
+                            </div>
+                            <span id="cpm-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1.5">
+                                <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+                                Sẵn sàng
+                            </span>
+                        </div>
+
+                        <!-- KHUNG RENDER CANVAS CANVAS (MÔ PHỎNG ĐỘNG LỰC HỌC 2D/3D CANVAS) -->
+                        <div class="relative bg-slate-950 rounded-xl overflow-hidden border border-slate-800 h-80 sm:h-96 flex items-center justify-center shadow-inner">
+                            
+                            <!-- CANVAS OVERLAY VẼ CƠ CẤU MÁY CPM & CHÂN BỆNH NHÂN -->
+                            <canvas id="kneeCanvas" class="absolute inset-0 w-full h-full z-10"></canvas>
+
+                            <!-- BẢNG THÔNG SỐ REALTIME -->
+                            <div class="absolute top-3 left-3 z-20 bg-slate-900/90 backdrop-blur border border-slate-700/80 px-3.5 py-2.5 rounded-xl text-white font-mono text-xs shadow-xl space-y-1">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-slate-400">Góc khớp gối:</span>
+                                    <span id="current-angle-disp" class="text-emerald-400 font-extrabold text-base">60.0°</span>
+                                </div>
+                                <div class="flex items-center gap-2 text-[11px]">
+                                    <span class="text-slate-400">Trạng thái:</span>
+                                    <span id="motion-dir-disp" class="text-sky-400 font-bold">Chờ vận hành</span>
+                                </div>
+                            </div>
+
+                            <!-- NHÃN CHÚ THÍCH THIẾT BỊ THEO ẢNH -->
+                            <div class="absolute bottom-3 right-3 z-20 bg-slate-900/90 backdrop-blur border border-slate-800 px-3 py-2 rounded-xl text-[10px] text-slate-300 flex items-center gap-3">
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Khớp gối xoay</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> Con trượt gót chân</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Đế động cơ đen</span>
+                            </div>
+                        </div>
+
+                        <!-- TIẾN ĐỘ VẬN HÀNH BÀI TẬP (0% - 100%) -->
+                        <div class="mt-5 space-y-2">
+                            <div class="flex justify-between items-center text-xs">
+                                <span class="font-bold text-slate-300 flex items-center gap-2">
+                                    <i class="fa-solid fa-spinner text-sky-400 animate-spin" id="spin-icon" style="display:none;"></i>
+                                    Tiến Độ Bài Tập:
+                                </span>
+                                <span class="font-mono font-black text-sm text-sky-400" id="progress-percent">0%</span>
+                            </div>
+
+                            <!-- Progress Bar Container -->
+                            <div class="w-full bg-slate-950 h-4 rounded-full overflow-hidden border border-slate-800 p-0.5">
+                                <div id="progress-bar-fill" class="bg-gradient-to-r from-medical-600 via-sky-500 to-emerald-400 h-full w-0% rounded-full transition-all duration-300 shadow"></div>
+                            </div>
+
+                            <div class="flex justify-between items-center text-[11px] text-slate-400 font-medium pt-0.5">
+                                <span>Thời gian còn lại: <strong id="time-remaining" class="text-white font-mono">00:00</strong></span>
+                                <span>Số chu kỳ tập: <strong id="cycle-count" class="text-white font-mono">0</strong> lần</span>
+                            </div>
+                        </div>
+
+                        <!-- NÚT ĐIỀU KHIỂN & NÚT HỦY KHẨN CẤP -->
+                        <div class="mt-6 grid grid-cols-12 gap-3">
+                            <button id="btn-start" onclick="startCPM()" 
+                                class="col-span-7 sm:col-span-8 bg-gradient-to-r from-medical-600 to-sky-600 hover:from-medical-500 hover:to-sky-500 text-white font-black py-3.5 px-4 rounded-xl shadow-lg shadow-sky-600/30 transition flex items-center justify-center gap-2 text-sm tracking-wide">
+                                <i class="fa-solid fa-play"></i>
+                                <span>BẮT ĐẦU CHẠY CPM</span>
+                            </button>
+
+                            <button id="btn-pause" onclick="pauseCPM()" disabled
+                                class="hidden col-span-7 sm:col-span-8 bg-amber-600 hover:bg-amber-500 text-white font-black py-3.5 px-4 rounded-xl shadow-lg transition items-center justify-center gap-2 text-sm tracking-wide">
+                                <i class="fa-solid fa-pause"></i>
+                                <span>TẠM DỪNG</span>
+                            </button>
+
+                            <!-- NÚT HỦY KHẨN CẤP (EMERGENCY STOP BUTTON) -->
+                            <button onclick="triggerEmergencyStop()" 
+                                class="col-span-5 sm:col-span-4 bg-rose-600 hover:bg-rose-500 text-white font-black py-3.5 px-2.5 rounded-xl shadow-xl shadow-rose-600/40 transition flex items-center justify-center gap-2 text-xs sm:text-sm pulse-red tracking-wider">
+                                <i class="fa-solid fa-hand-back-fist text-base"></i>
+                                <span>HỦY KHẨN CẤP</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- THỐNG KÊ CHI TIẾT BÀI TẬP -->
+                    <div class="grid grid-cols-3 gap-3">
+                        <div class="glass-panel p-3.5 rounded-xl text-center">
+                            <span class="text-[11px] text-slate-400 font-semibold block">Biên độ ROM cài</span>
+                            <span id="rom-display" class="text-xs sm:text-sm font-black text-white">0° - 90° (90°)</span>
+                        </div>
+                        <div class="glass-panel p-3.5 rounded-xl text-center">
+                            <span class="text-[11px] text-slate-400 font-semibold block">Vận tốc động cơ</span>
+                            <span id="current-speed-disp" class="text-xs sm:text-sm font-black text-sky-400">90°/phút</span>
+                        </div>
+                        <div class="glass-panel p-3.5 rounded-xl text-center">
+                            <span class="text-[11px] text-slate-400 font-semibold block">Trạng Thái An Toàn</span>
+                            <span id="safety-status" class="text-xs sm:text-sm font-black text-emerald-400">Bình Thường</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-950 border-t border-slate-800 py-4 mt-8">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500 font-medium">
+            <p>© 2026 Hệ Thống Máy CPM Khớp Gối | Mô Phỏng Động Lực Học Y Tế Sinh Học</p>
+        </div>
+    </footer>
+
+    <!-- SCRIPT CHÍNH XỬ LÝ LÔ-GÍC & CANVAS RENDER MÔ PHỎNG MÁY CPM -->
+    <script>
+        // App State Management
+        let isLoggedIn = false;
+        let cpmState = {
+            isRunning: false,
+            isPaused: false,
+            emergency: false,
+            extAngle: 0,
+            flexAngle: 90,
+            currentAngle: 60, // Natural initial state matching reference image
+            speedLevel: 3,
+            speedDegPerSec: 1.5,
+            direction: 1, // 1: Flexing (Co), -1: Extending (Duỗi)
+            duration: 1800,
+            elapsedTime: 0,
+            cycles: 0,
+            dwellTimer: 0,
+            isDwelling: false
+        };
+
+        const treatmentPresets = {
+            'ACL': { ext: 0, flex: 90, speed: 3 },
+            'TK': { ext: 0, flex: 60, speed: 2 },
+            'GBC': { ext: 0, flex: 45, speed: 1 },
+            'PCL': { ext: 0, flex: 70, speed: 2 },
+            'MCL': { ext: 0, flex: 80, speed: 3 }
+        };
+
+        const speedMap = {
+            1: 30,  // 0.5 deg/sec
+            2: 60,  // 1.0 deg/sec
+            3: 90,  // 1.5 deg/sec
+            4: 120, // 2.0 deg/sec
+            5: 150  // 2.5 deg/sec
+        };
+
+        let animFrameId = null;
+        let timerInterval = null;
+        let canvas, ctx;
+
+        window.onload = function() {
+            canvas = document.getElementById('kneeCanvas');
+            ctx = canvas.getContext('2d');
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            drawCpmSimulation(cpmState.currentAngle);
+        };
+
+        function resizeCanvas() {
+            if (!canvas) return;
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            drawCpmSimulation(cpmState.currentAngle);
+        }
+
+        // Auto-fill login credentials
+        function fillDemoCredentials() {
+            document.getElementById('login-email').value = 'tranduy190510@gmail.com';
+            document.getElementById('login-password').value = '123456789';
+        }
+
+        // Login Handler
+        function handleLogin(e) {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            const errorElement = document.getElementById('login-error');
+
+            if (email === 'tranduy190510@gmail.com' && password === '123456789') {
+                errorElement.classList.add('hidden');
+                isLoggedIn = true;
+                document.getElementById('login-section').classList.add('hidden');
+                document.getElementById('dashboard-section').classList.remove('hidden');
+                document.getElementById('header-user-info').classList.remove('hidden');
+                document.getElementById('header-user-info').classList.add('flex');
+                setTimeout(resizeCanvas, 100);
+            } else {
+                errorElement.classList.remove('hidden');
+            }
+        }
+
+        function logout() {
+            if (cpmState.isRunning) {
+                stopCPM();
+            }
+            isLoggedIn = false;
+            document.getElementById('login-section').classList.remove('hidden');
+            document.getElementById('dashboard-section').classList.add('hidden');
+            document.getElementById('header-user-info').classList.add('hidden');
+            document.getElementById('header-user-info').classList.remove('flex');
+        }
+
+        // Angle Slider Synchronization (Constraint Flexion >= Extension)
+        function syncAngles(changedSlider) {
+            let extSlider = document.getElementById('slider-ext');
+            let flexSlider = document.getElementById('slider-flex');
+
+            let extVal = parseInt(extSlider.value);
+            let flexVal = parseInt(flexSlider.value);
+
+            if (changedSlider === 'ext') {
+                if (extVal > flexVal) {
+                    flexVal = extVal;
+                    flexSlider.value = flexVal;
+                }
+            } else {
+                if (flexVal < extVal) {
+                    extVal = flexVal;
+                    extSlider.value = extVal;
+                }
+            }
+
+            cpmState.extAngle = extVal;
+            cpmState.flexAngle = flexVal;
+
+            document.getElementById('val-ext').innerText = extVal + '°';
+            document.getElementById('val-flex').innerText = flexVal + '°';
+            document.getElementById('rom-display').innerText = `${extVal}° - ${flexVal}° (${flexVal - extVal}°)`;
+
+            if (!cpmState.isRunning) {
+                cpmState.currentAngle = Math.max(extVal, Math.min(flexVal, cpmState.currentAngle));
+                document.getElementById('current-angle-disp').innerText = cpmState.currentAngle.toFixed(1) + '°';
+                drawCpmSimulation(cpmState.currentAngle);
+            }
+        }
+
+        // Treatment Presets
+        function updatePresetByTreatment() {
+            const type = document.getElementById('treatment-type').value;
+            const preset = treatmentPresets[type];
+            if (preset) {
+                document.getElementById('slider-ext').value = preset.ext;
+                document.getElementById('slider-flex').value = preset.flex;
+                syncAngles('ext');
+                setSpeed(preset.speed);
+            }
+        }
+
+        // Speed setting 1-5
+        function setSpeed(level) {
+            cpmState.speedLevel = level;
+            cpmState.speedDegPerSec = speedMap[level] / 60;
+
+            const btns = document.querySelectorAll('.speed-btn');
+            btns.forEach((btn, idx) => {
+                if (idx + 1 === level) {
+                    btn.className = 'speed-btn py-2 text-xs font-bold rounded-xl border border-sky-500 bg-sky-950 text-sky-400 transition';
+                } else {
+                    btn.className = 'speed-btn py-2 text-xs font-bold rounded-xl border border-slate-700 bg-slate-950 text-slate-400 hover:border-sky-500 transition';
+                }
+            });
+
+            document.getElementById('speed-label').innerText = `Level ${level} (${speedMap[level]}°/phút)`;
+            document.getElementById('current-speed-disp').innerText = `${speedMap[level]}°/phút`;
+        }
+
+        // START SIMULATION
+        function startCPM() {
+            if (cpmState.emergency) return;
+
+            cpmState.duration = parseInt(document.getElementById('session-duration').value);
+            cpmState.isRunning = true;
+            cpmState.isPaused = false;
+
+            document.getElementById('btn-start').classList.add('hidden');
+            document.getElementById('btn-pause').classList.remove('hidden');
+            document.getElementById('btn-pause').classList.add('flex');
+            document.getElementById('btn-pause').disabled = false;
+            document.getElementById('spin-icon').style.display = 'inline-block';
+
+            const statusBadge = document.getElementById('cpm-status-badge');
+            statusBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-950 text-emerald-400 border border-emerald-800 flex items-center gap-1.5';
+            statusBadge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span> Đang chạy (0-100%)';
+
+            let lastTime = performance.now();
+            const dwellMaxSec = parseInt(document.getElementById('dwell-time').value);
+
+            function animate(now) {
+                if (!cpmState.isRunning || cpmState.isPaused) return;
+
+                const dt = (now - lastTime) / 1000;
+                lastTime = now;
+
+                if (cpmState.isDwelling) {
+                    cpmState.dwellTimer += dt;
+                    document.getElementById('motion-dir-disp').innerText = `Tạm dừng góc (${Math.ceil(dwellMaxSec - cpmState.dwellTimer)}s)`;
+                    if (cpmState.dwellTimer >= dwellMaxSec) {
+                        cpmState.isDwelling = false;
+                        cpmState.dwellTimer = 0;
+                    }
+                } else {
+                    let deltaDeg = cpmState.speedDegPerSec * dt * cpmState.direction;
+                    cpmState.currentAngle += deltaDeg;
+
+                    if (cpmState.currentAngle >= cpmState.flexAngle) {
+                        cpmState.currentAngle = cpmState.flexAngle;
+                        cpmState.direction = -1;
+                        cpmState.cycles += 0.5;
+                        if (dwellMaxSec > 0) cpmState.isDwelling = true;
+                    } else if (cpmState.currentAngle <= cpmState.extAngle) {
+                        cpmState.currentAngle = cpmState.extAngle;
+                        cpmState.direction = 1;
+                        cpmState.cycles += 0.5;
+                        if (dwellMaxSec > 0) cpmState.isDwelling = true;
+                    }
+
+                    document.getElementById('motion-dir-disp').innerText = cpmState.direction === 1 ? 'Đang Co (Flexion)' : 'Đang Duỗi (Extension)';
+                }
+
+                document.getElementById('current-angle-disp').innerText = cpmState.currentAngle.toFixed(1) + '°';
+                document.getElementById('cycle-count').innerText = Math.floor(cpmState.cycles);
+
+                // Render Canvas Simulation
+                drawCpmSimulation(cpmState.currentAngle);
+
+                animFrameId = requestAnimationFrame(animate);
+            }
+
+            animFrameId = requestAnimationFrame(animate);
+
+            // Timer Interval
+            if (!timerInterval) {
+                timerInterval = setInterval(() => {
+                    if (cpmState.isRunning && !cpmState.isPaused) {
+                        cpmState.elapsedTime++;
+                        let percent = Math.min(100, Math.floor((cpmState.elapsedTime / cpmState.duration) * 100));
+
+                        document.getElementById('progress-percent').innerText = percent + '%';
+                        document.getElementById('progress-bar-fill').style.width = percent + '%';
+
+                        let remSeconds = Math.max(0, cpmState.duration - cpmState.elapsedTime);
+                        let m = Math.floor(remSeconds / 60).toString().padStart(2, '0');
+                        let s = (remSeconds % 60).toString().padStart(2, '0');
+                        document.getElementById('time-remaining').innerText = `${m}:${s}`;
+
+                        if (cpmState.elapsedTime >= cpmState.duration) {
+                            completeCPM();
+                        }
+                    }
+                }, 1000);
+            }
+        }
+
+        function pauseCPM() {
+            cpmState.isPaused = true;
+            cpmState.isRunning = false;
+            if (animFrameId) cancelAnimationFrame(animFrameId);
+
+            document.getElementById('btn-start').classList.remove('hidden');
+            document.getElementById('btn-pause').classList.add('hidden');
+            document.getElementById('spin-icon').style.display = 'none';
+
+            const statusBadge = document.getElementById('cpm-status-badge');
+            statusBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-950 text-amber-400 border border-amber-800 flex items-center gap-1.5';
+            statusBadge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Tạm dừng';
+            document.getElementById('motion-dir-disp').innerText = 'Đã tạm dừng';
+        }
+
+        function stopCPM() {
+            pauseCPM();
+            cpmState.elapsedTime = 0;
+            cpmState.cycles = 0;
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function completeCPM() {
+            stopCPM();
+            const statusBadge = document.getElementById('cpm-status-badge');
+            statusBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-sky-950 text-sky-400 border border-sky-800 flex items-center gap-1.5';
+            statusBadge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> Hoàn thành (100%)';
+            document.getElementById('progress-percent').innerText = '100%';
+            document.getElementById('progress-bar-fill').style.width = '100%';
+            document.getElementById('motion-dir-disp').innerText = 'Hoàn thành bài tập!';
+
+            playBeepSound(600, 0.3);
+            setTimeout(() => playBeepSound(800, 0.4), 200);
+        }
+
+        // EMERGENCY STOP HANDLER
+        function triggerEmergencyStop() {
+            cpmState.emergency = true;
+            stopCPM();
+
+            document.getElementById('emergency-alert').classList.remove('hidden');
+            document.getElementById('safety-status').innerText = 'CẢNH BÁO: ĐÃ KHÓA';
+            document.getElementById('safety-status').className = 'text-xs sm:text-sm font-black text-rose-500';
+
+            const statusBadge = document.getElementById('cpm-status-badge');
+            statusBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-950 text-rose-400 border border-rose-800 flex items-center gap-1.5';
+            statusBadge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-ping"></span> HUỶ KHẨN CẤP!';
+            document.getElementById('motion-dir-disp').innerText = 'ĐÃ NGẮT DỪNG KHẨN CẤP';
+
+            playEmergencyAlarm();
+        }
+
+        function resetEmergency() {
+            cpmState.emergency = false;
+            document.getElementById('emergency-alert').classList.add('hidden');
+            document.getElementById('safety-status').innerText = 'Bình Thường';
+            document.getElementById('safety-status').className = 'text-xs sm:text-sm font-black text-emerald-400';
+
+            const statusBadge = document.getElementById('cpm-status-badge');
+            statusBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1.5';
+            statusBadge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Sẵn sàng';
+            document.getElementById('motion-dir-disp').innerText = 'Chờ vận hành';
+        }
+
+        // Web Audio API Sound Generator
+        function playBeepSound(freq, duration) {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.value = freq;
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start();
+                gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+                setTimeout(() => audioCtx.close(), duration * 1000 + 100);
+            } catch (e) {}
+        }
+
+        function playEmergencyAlarm() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+
+                osc.type = 'sawtooth';
+                osc.frequency.value = 880;
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                osc.start();
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.8);
+                setTimeout(() => audioCtx.close(), 900);
+            } catch (e) {}
+        }
+
+        // ==================== MECHANICAL LINKAGE CANVAS RENDER ====================
+        // Recreates the mechanical structure from the reference image (image_420703.jpg):
+        // 1. Black motor drive base + linear rail guide
+        // 2. Sliding footrest carriage with sock foot
+        // 3. Leather padded thigh & calf braces with silver rivets
+        // 4. Stainless steel tubular frame & pivoting knee axis
+        function drawCpmSimulation(kneeAngleDeg) {
+            if (!ctx || !canvas) return;
+
+            const w = canvas.width;
+            const h = canvas.height;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Kinematic Parameters
+            const L1_thigh = Math.min(w, h) * 0.38; // Thigh Link Length
+            const L2_tibia = Math.min(w, h) * 0.40; // Calf Link Length
+
+            // Hip Joint Anchor Position (Fixed on bed/left side)
+            const hipX = w * 0.20;
+            const hipY = h * 0.58;
+
+            // Thigh inclination angle from horizontal bed
+            // As knee flexes (angle increases), hip angle increases upward
+            const hipAngleRad = (20 + (kneeAngleDeg * 0.35)) * (Math.PI / 180);
+
+            // Knee Joint Coordinates
+            const kneeX = hipX + L1_thigh * Math.cos(hipAngleRad);
+            const kneeY = hipY - L1_thigh * Math.sin(hipAngleRad);
+
+            // Knee Bend Angle (0° = straight leg, 120° = max bend)
+            const flexionRad = kneeAngleDeg * (Math.PI / 180);
+            const tibiaAngleRad = hipAngleRad - flexionRad;
+
+            // Ankle Joint / Footrest Pivot Coordinates
+            const ankleX = kneeX + L2_tibia * Math.cos(tibiaAngleRad);
+            const ankleY = kneeY - L2_tibia * Math.sin(tibiaAngleRad);
+
+            // Base Rail Position
+            const railY = h * 0.88;
+
+            // --- A. BACKGROUND HOSPITAL BED & PATIENT CLOTHING ---
+            // Green Patient Trousers (matching image)
+            ctx.fillStyle = '#0f766e';
+            ctx.beginPath();
+            ctx.moveTo(hipX - 40, hipY + 80);
+            ctx.lineTo(hipX - 10, hipY - 20);
+            ctx.lineTo(hipX + (kneeX - hipX) * 0.7, kneeY + (hipY - kneeY) * 0.7 + 25);
+            ctx.lineTo(hipX - 20, hipY + 90);
+            ctx.closePath();
+            ctx.fill();
+
+            // --- B. BASE DRIVE UNIT & LINEAR RAIL (Cụm 1 - Khối đế đen & thanh ray) ---
+            // Stainless Steel Dual Rail
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(w * 0.35, railY - 6, w * 0.55, 12);
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(w * 0.35, railY - 2, w * 0.55, 4);
+
+            // Black Motor Base Box (Matching image)
+            const motorBoxX = ankleX - 35;
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(motorBoxX, railY - 35, 75, 40);
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(motorBoxX, railY - 35, 75, 40);
+            // Motor pivot caps
+            ctx.fillStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.arc(motorBoxX + 25, railY - 15, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // --- C. HUMAN LEG (THIGH & CALF WITH SKIN TONE) ---
+            const skinColor = '#c28562';
+            
+            // Thigh Body
+            ctx.strokeStyle = skinColor;
+            ctx.lineWidth = 42;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(hipX, hipY);
+            ctx.lineTo(kneeX, kneeY);
+            ctx.stroke();
+
+            // Calf Body
+            ctx.strokeStyle = skinColor;
+            ctx.lineWidth = 34;
+            ctx.beginPath();
+            ctx.moveTo(kneeX, kneeY);
+            ctx.lineTo(ankleX, ankleY);
+            ctx.stroke();
+
+            // Foot in Sock (Dark Gray Sock + Foot Plate matching image)
+            const sockAngle = tibiaAngleRad + Math.PI / 4;
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 26;
+            ctx.beginPath();
+            ctx.moveTo(ankleX, ankleY);
+            ctx.lineTo(ankleX + 45 * Math.cos(sockAngle), ankleY - 45 * Math.sin(sockAngle));
+            ctx.stroke();
+
+            // Footrest Heel Plate Bracket (Cụm 2 - Con trượt gót chân)
+            ctx.fillStyle = '#334155';
+            ctx.beginPath();
+            ctx.moveTo(ankleX - 15, ankleY + 25);
+            ctx.lineTo(ankleX + 50 * Math.cos(sockAngle), ankleY - 50 * Math.sin(sockAngle));
+            ctx.lineTo(ankleX + 60 * Math.cos(sockAngle) + 10, ankleY - 50 * Math.sin(sockAngle) + 15);
+            ctx.lineTo(ankleX + 10, ankleY + 30);
+            ctx.closePath();
+            ctx.fill();
+
+            // --- D. STAINLESS STEEL CPM FRAME & LEATHER PADDINGS (Cụm 3 - Khung máy) ---
+            // 1. Steel Tubular Support Rods (Thanh kim loại mạ chrome sáng)
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 8;
+            ctx.lineCap = 'round';
+            
+            // Thigh Frame Rod
+            ctx.beginPath();
+            ctx.moveTo(hipX - 20, hipY + 15);
+            ctx.lineTo(kneeX - 5, kneeY + 5);
+            ctx.stroke();
+
+            // Calf Frame Rod
+            ctx.beginPath();
+            ctx.moveTo(kneeX + 5, kneeY + 5);
+            ctx.lineTo(ankleX, ankleY + 10);
+            ctx.stroke();
+
+            // Steel inner highlight line
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(hipX - 20, hipY + 13);
+            ctx.lineTo(kneeX - 5, kneeY + 3);
+            ctx.moveTo(kneeX + 5, kneeY + 3);
+            ctx.lineTo(ankleX, ankleY + 8);
+            ctx.stroke();
+
+            // 2. Leather Padded Straps with Rivets (Ống bọc da đen có khuy bạc)
+            // Thigh Leather Cuff
+            const thighMidX = (hipX + kneeX) / 2;
+            const thighMidY = (hipY + kneeY) / 2;
+            drawLeatherCuff(thighMidX, thighMidY, hipAngleRad, 65, 30);
+
+            // Calf Leather Cuff
+            const calfMidX = (kneeX + ankleX) / 2;
+            const calfMidY = (kneeY + ankleY) / 2;
+            drawLeatherCuff(calfMidX, calfMidY, tibiaAngleRad, 75, 26);
+
+            // --- E. KNEE JOINT ROTATIONAL AXIS & ANGLE OVERLAY ---
+            // Main Knee Pivot Joint (Khớp gối xoay chính)
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(kneeX, kneeY, 15, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.beginPath();
+            ctx.arc(kneeX, kneeY, 9, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath();
+            ctx.arc(kneeX, kneeY, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Angle Visualizer Arc
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(kneeX, kneeY, 40, -hipAngleRad, -tibiaAngleRad, true);
+            ctx.stroke();
+
+            // Angle Label Badge
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(kneeX - 22, kneeY - 42, 44, 20);
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(kneeX - 22, kneeY - 42, 44, 20);
+
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'black 12px font-mono, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${Math.round(kneeAngleDeg)}°`, kneeX, kneeY - 28);
+            ctx.textAlign = 'start';
+        }
+
+        // Helper to draw realistic leather pads with silver rivets
+        function drawLeatherCuff(x, y, angleRad, width, height) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(-angleRad);
+
+            // Dark leather pad
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(-width / 2, -height / 2, width, height);
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(-width / 2, -height / 2, width, height);
+
+            // Silver rivets/buttons (Khuy đinh kim loại)
+            ctx.fillStyle = '#cbd5e1';
+            ctx.beginPath();
+            ctx.arc(-width / 2 + 10, -height / 2 + 7, 3, 0, Math.PI * 2);
+            ctx.arc(width / 2 - 10, -height / 2 + 7, 3, 0, Math.PI * 2);
+            ctx.arc(-width / 2 + 10, height / 2 - 7, 3, 0, Math.PI * 2);
+            ctx.arc(width / 2 - 10, height / 2 - 7, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Black tightening knob (Núm vặn vặn điều chỉnh)
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(-6, height / 2, 12, 8);
+
+            ctx.restore();
+        }
+    </script>
+</body>
+</html>
