@@ -6,12 +6,9 @@
     <title>Máy CPM Khớp Gối - Hệ Thống Điều Khuển Y Tế</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
+            darkMode: 'class',
             theme: {
                 extend: {
                     colors: {
@@ -32,11 +29,14 @@
             }
         }
     </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #0f172a;
-            color: #f8fafc;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
         /* Custom Slider Styling */
@@ -49,7 +49,7 @@
             background: #0284c7;
             cursor: pointer;
             border: 3px solid #ffffff;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
             transition: all 0.2s ease;
         }
 
@@ -69,14 +69,6 @@
             100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
         }
 
-        /* Glassmorphism Panels */
-        .glass-panel {
-            background: rgba(30, 41, 59, 0.85);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        /* Smooth canvas render border */
         canvas {
             display: block;
             width: 100%;
@@ -84,10 +76,10 @@
         }
     </style>
 </head>
-<body class="antialiased min-h-screen flex flex-col justify-between selection:bg-medical-500 selection:text-white">
+<body class="bg-slate-900 text-slate-100 dark:bg-slate-950 dark:text-slate-100 antialiased min-h-screen flex flex-col justify-between selection:bg-medical-500 selection:text-white">
 
     <!-- HEADER / NAVIGATION BAR -->
-    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40 shadow-xl">
+    <header class="bg-slate-900/90 dark:bg-slate-900/90 border-b border-slate-800 sticky top-0 z-40 shadow-xl backdrop-blur-md">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between h-16 items-center">
                 <div class="flex items-center space-x-3">
@@ -100,17 +92,24 @@
                     </div>
                 </div>
 
-                <!-- Connection Status & User Actions -->
-                <div id="header-user-info" class="hidden flex items-center space-x-4">
-                    <div class="flex items-center space-x-2 bg-emerald-950/80 text-emerald-400 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-emerald-500/30">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span class="hidden sm:inline">Máy CPM (Sẵn sàng)</span>
-                        <span class="sm:hidden">Ready</span>
-                    </div>
-                    <button onclick="logout()" class="text-slate-400 hover:text-rose-400 text-xs font-bold transition flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700">
-                        <i class="fa-solid fa-right-from-bracket"></i>
-                        <span class="hidden sm:inline">Đăng xuất</span>
+                <div class="flex items-center space-x-3">
+                    <!-- Light / Dark Theme Toggle Button -->
+                    <button id="theme-toggle-btn" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 transition flex items-center gap-2 text-xs font-bold" title="Chuyển đổi giao diện Sáng/Tối">
+                        <i id="theme-icon" class="fa-solid fa-sun"></i>
+                        <span id="theme-text" class="hidden sm:inline">Chế độ Sáng</span>
                     </button>
+
+                    <!-- Connection Status & User Actions -->
+                    <div id="header-user-info" class="hidden flex items-center space-x-3">
+                        <div class="flex items-center space-x-2 bg-emerald-950/80 text-emerald-400 px-3 py-1.5 rounded-full text-xs font-semibold border border-emerald-500/30">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span class="hidden sm:inline">Sẵn sàng</span>
+                        </div>
+                        <button onclick="logout()" class="text-slate-300 hover:text-rose-400 text-xs font-bold transition flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700">
+                            <i class="fa-solid fa-right-from-bracket"></i>
+                            <span class="hidden sm:inline">Đăng xuất</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -121,8 +120,8 @@
 
         <!-- ==================== 1. MÀN HÌNH ĐĂNG NHẬP ==================== -->
         <section id="login-section" class="max-w-md mx-auto my-8 sm:my-14">
-            <div class="glass-panel rounded-3xl shadow-2xl overflow-hidden border border-slate-700/60">
-                <div class="bg-gradient-to-r from-medical-800 via-sky-900 to-slate-900 p-8 text-center border-b border-slate-700/50">
+            <div class="bg-slate-900 dark:bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden">
+                <div class="bg-gradient-to-r from-medical-800 via-sky-900 to-slate-900 p-8 text-center border-b border-slate-800">
                     <div class="w-16 h-16 bg-sky-500/10 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-sky-400/30 shadow-inner">
                         <i class="fa-solid fa-user-doctor text-3xl text-sky-400"></i>
                     </div>
@@ -132,12 +131,12 @@
 
                 <div class="p-6 sm:p-8 space-y-6">
                     <!-- Quick Fill Info Box -->
-                    <div class="p-4 bg-sky-950/60 border border-sky-800/60 rounded-2xl text-xs text-sky-200 shadow-inner">
+                    <div class="p-4 bg-slate-950/70 border border-sky-900/60 rounded-2xl text-xs text-sky-200 shadow-inner">
                         <div class="flex items-center justify-between font-bold mb-2 text-sky-400">
-                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-key"></i> Tài khoản đăng nhập demo:</span>
-                            <span class="bg-sky-900 text-sky-200 px-2 py-0.5 rounded text-[10px]">Chính thức</span>
+                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-key"></i> Tài khoản đăng nhập:</span>
+                            <span class="bg-sky-900/80 text-sky-200 px-2 py-0.5 rounded text-[10px]">Đã cấu hình</span>
                         </div>
-                        <div class="font-mono text-[11px] bg-slate-950/80 p-2.5 rounded-xl border border-sky-900/50 space-y-1 text-slate-300">
+                        <div class="font-mono text-[11px] bg-slate-900 p-2.5 rounded-xl border border-slate-800 space-y-1 text-slate-300">
                             <div class="flex justify-between"><span>Email/SĐT:</span> <strong class="text-white">tranduy190510@gmail.com</strong></div>
                             <div class="flex justify-between"><span>Mật khẩu:</span> <strong class="text-white">123456789</strong></div>
                         </div>
@@ -188,7 +187,7 @@
         <!-- ==================== 2. MÀN HÌNH ĐIỀU KHIỂN CHÍNH (DASHBOARD) ==================== -->
         <section id="dashboard-section" class="hidden space-y-6">
 
-            <!-- THÔNG BÁO DỪNG KHẨN CẤP (EMERGENCY ALERT BANNER) -->
+            <!-- THÔNG BÁO DỪNG KHẨN CẤP -->
             <div id="emergency-alert" class="hidden bg-rose-900 border-2 border-rose-500 text-white p-4 sm:p-5 rounded-2xl shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4 animate-pulse">
                 <div class="flex items-center space-x-4">
                     <div class="w-12 h-12 bg-rose-600/40 border border-rose-400/50 rounded-2xl flex items-center justify-center text-3xl shrink-0">
@@ -211,7 +210,7 @@
                 <div class="lg:col-span-5 space-y-6">
 
                     <!-- HỒ SƠ BỆNH NHÂN -->
-                    <div class="glass-panel rounded-2xl p-5 shadow-lg space-y-4">
+                    <div class="bg-slate-900 dark:bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg space-y-4">
                         <div class="flex items-center justify-between pb-3 border-b border-slate-800">
                             <h3 class="font-extrabold text-white text-sm flex items-center gap-2">
                                 <i class="fa-solid fa-id-card text-sky-400"></i>
@@ -249,7 +248,7 @@
                     </div>
 
                     <!-- THIẾT LẬP GÓC ĐỘ VÀ TỐC ĐỘ CPM -->
-                    <div class="glass-panel rounded-2xl p-5 shadow-lg space-y-5">
+                    <div class="bg-slate-900 dark:bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg space-y-5">
                         <div class="flex items-center justify-between pb-3 border-b border-slate-800">
                             <h3 class="font-extrabold text-white text-sm flex items-center gap-2">
                                 <i class="fa-solid fa-sliders text-sky-400"></i>
@@ -335,18 +334,18 @@
                     </div>
                 </div>
 
-                <!-- CỘT PHẢI: MỤC SIMULATION (MÔ PHỎNG ĐỘNG LỰC HỌC TẠO HÌNH THEO ẢNH GỐC) (7 Cols) -->
+                <!-- CỘT PHẢI: MỤC SIMULATION (MÔ PHỎNG MÁY THEO HÌNH ẢNH MỚI + CHÂN BỆNH NHÂN) (7 Cols) -->
                 <div class="lg:col-span-7 space-y-6">
 
                     <!-- SIMULATION CONTAINER -->
-                    <div class="glass-panel rounded-2xl p-5 shadow-lg flex flex-col justify-between">
+                    <div class="bg-slate-900 dark:bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-lg flex flex-col justify-between">
                         <div class="flex justify-between items-center mb-3">
                             <div>
                                 <h3 class="font-extrabold text-white text-sm flex items-center gap-2">
                                     <i class="fa-solid fa-vr-cardboard text-sky-400"></i>
                                     Mục Simulation (Mô Phỏng Chuyển Động Mẫu)
                                 </h3>
-                                <p class="text-xs text-slate-400">Cơ cấu 4 khâu/con trượt (Crank-slider) chính xác theo thiết bị thực tế</p>
+                                <p class="text-xs text-slate-400">Thiết kế chuẩn khung trắng-xám, đệm da đen & đôi chân điều trị thực tế</p>
                             </div>
                             <span id="cpm-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 flex items-center gap-1.5">
                                 <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
@@ -354,17 +353,17 @@
                             </span>
                         </div>
 
-                        <!-- KHUNG RENDER CANVAS CANVAS (MÔ PHỎNG ĐỘNG LỰC HỌC 2D/3D CANVAS) -->
+                        <!-- KHUNG RENDER CANVAS CANVAS -->
                         <div class="relative bg-slate-950 rounded-xl overflow-hidden border border-slate-800 h-80 sm:h-96 flex items-center justify-center shadow-inner">
                             
-                            <!-- CANVAS OVERLAY VẼ CƠ CẤU MÁY CPM & CHÂN BỆNH NHÂN -->
+                            <!-- CANVAS OVERLAY VẼ MÁY CPM + ĐÔI CHÂN BỆNH NHÂN -->
                             <canvas id="kneeCanvas" class="absolute inset-0 w-full h-full z-10"></canvas>
 
                             <!-- BẢNG THÔNG SỐ REALTIME -->
                             <div class="absolute top-3 left-3 z-20 bg-slate-900/90 backdrop-blur border border-slate-700/80 px-3.5 py-2.5 rounded-xl text-white font-mono text-xs shadow-xl space-y-1">
                                 <div class="flex items-center gap-2">
                                     <span class="text-slate-400">Góc khớp gối:</span>
-                                    <span id="current-angle-disp" class="text-emerald-400 font-extrabold text-base">60.0°</span>
+                                    <span id="current-angle-disp" class="text-emerald-400 font-extrabold text-base">45.0°</span>
                                 </div>
                                 <div class="flex items-center gap-2 text-[11px]">
                                     <span class="text-slate-400">Trạng thái:</span>
@@ -372,11 +371,11 @@
                                 </div>
                             </div>
 
-                            <!-- NHÃN CHÚ THÍCH THIẾT BỊ THEO ẢNH -->
+                            <!-- NHÃN CHÚ THÍCH THIẾT BỊ -->
                             <div class="absolute bottom-3 right-3 z-20 bg-slate-900/90 backdrop-blur border border-slate-800 px-3 py-2 rounded-xl text-[10px] text-slate-300 flex items-center gap-3">
-                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Khớp gối xoay</span>
-                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> Con trượt gót chân</span>
-                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Đế động cơ đen</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span> Khung máy xám trắng</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-700"></span> Đệm da & dây Velcro</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span> Chân bệnh nhân</span>
                             </div>
                         </div>
 
@@ -415,7 +414,7 @@
                                 <span>TẠM DỪNG</span>
                             </button>
 
-                            <!-- NÚT HỦY KHẨN CẤP (EMERGENCY STOP BUTTON) -->
+                            <!-- NÚT HỦY KHẨN CẤP -->
                             <button onclick="triggerEmergencyStop()" 
                                 class="col-span-5 sm:col-span-4 bg-rose-600 hover:bg-rose-500 text-white font-black py-3.5 px-2.5 rounded-xl shadow-xl shadow-rose-600/40 transition flex items-center justify-center gap-2 text-xs sm:text-sm pulse-red tracking-wider">
                                 <i class="fa-solid fa-hand-back-fist text-base"></i>
@@ -426,15 +425,15 @@
 
                     <!-- THỐNG KÊ CHI TIẾT BÀI TẬP -->
                     <div class="grid grid-cols-3 gap-3">
-                        <div class="glass-panel p-3.5 rounded-xl text-center">
+                        <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-xl text-center">
                             <span class="text-[11px] text-slate-400 font-semibold block">Biên độ ROM cài</span>
                             <span id="rom-display" class="text-xs sm:text-sm font-black text-white">0° - 90° (90°)</span>
                         </div>
-                        <div class="glass-panel p-3.5 rounded-xl text-center">
+                        <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-xl text-center">
                             <span class="text-[11px] text-slate-400 font-semibold block">Vận tốc động cơ</span>
                             <span id="current-speed-disp" class="text-xs sm:text-sm font-black text-sky-400">90°/phút</span>
                         </div>
-                        <div class="glass-panel p-3.5 rounded-xl text-center">
+                        <div class="bg-slate-900 border border-slate-800 p-3.5 rounded-xl text-center">
                             <span class="text-[11px] text-slate-400 font-semibold block">Trạng Thái An Toàn</span>
                             <span id="safety-status" class="text-xs sm:text-sm font-black text-emerald-400">Bình Thường</span>
                         </div>
@@ -454,8 +453,31 @@
         </div>
     </footer>
 
-    <!-- SCRIPT CHÍNH XỬ LÝ LÔ-GÍC & CANVAS RENDER MÔ PHỎNG MÁY CPM -->
+    <!-- SCRIPT CHÍNH XỬ LÝ LÔ-GÍC & CANVAS RENDER MÔ PHỎNG MÁY CPM MỚI -->
     <script>
+        // Theme Toggle Handler
+        let currentTheme = 'dark';
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            const themeText = document.getElementById('theme-text');
+
+            if (currentTheme === 'dark') {
+                currentTheme = 'light';
+                body.classList.remove('bg-slate-900', 'text-slate-100', 'dark');
+                body.classList.add('bg-slate-100', 'text-slate-800');
+                themeIcon.className = 'fa-solid fa-moon text-indigo-600';
+                themeText.innerText = 'Chế độ Tối';
+            } else {
+                currentTheme = 'dark';
+                body.classList.remove('bg-slate-100', 'text-slate-800');
+                body.classList.add('bg-slate-900', 'text-slate-100', 'dark');
+                themeIcon.className = 'fa-solid fa-sun text-amber-400';
+                themeText.innerText = 'Chế độ Sáng';
+            }
+            drawCpmSimulation(cpmState.currentAngle);
+        }
+
         // App State Management
         let isLoggedIn = false;
         let cpmState = {
@@ -464,7 +486,7 @@
             emergency: false,
             extAngle: 0,
             flexAngle: 90,
-            currentAngle: 60, // Natural initial state matching reference image
+            currentAngle: 45, // Matching initial natural bend angle of reference image
             speedLevel: 3,
             speedDegPerSec: 1.5,
             direction: 1, // 1: Flexing (Co), -1: Extending (Duỗi)
@@ -743,7 +765,7 @@
             stopCPM();
 
             document.getElementById('emergency-alert').classList.remove('hidden');
-            document.getElementById('safety-status').innerText = 'CẢNH BÁO: ĐÃ KHÓA';
+            document.getElementById('safety-status').innerText = 'CẢNH BẢO: ĐÃ KHÓA';
             document.getElementById('safety-status').className = 'text-xs sm:text-sm font-black text-rose-500';
 
             const statusBadge = document.getElementById('cpm-status-badge');
@@ -766,7 +788,7 @@
             document.getElementById('motion-dir-disp').innerText = 'Chờ vận hành';
         }
 
-        // Web Audio API Sound Generator
+        // Sound Generator
         function playBeepSound(freq, duration) {
             try {
                 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -802,12 +824,14 @@
             } catch (e) {}
         }
 
-        // ==================== MECHANICAL LINKAGE CANVAS RENDER ====================
-        // Recreates the mechanical structure from the reference image (image_420703.jpg):
-        // 1. Black motor drive base + linear rail guide
-        // 2. Sliding footrest carriage with sock foot
-        // 3. Leather padded thigh & calf braces with silver rivets
-        // 4. Stainless steel tubular frame & pivoting knee axis
+        // ==================== NEW MECHANICAL LINKAGE & LEG SIMULATION ====================
+        // Accurately models image_43cd3c.png:
+        // 1. Light-gray/white metallic base chassis & linear rail guide
+        // 2. White control motor box at right end with power inlet port detail
+        // 3. Black rounded knee hinge joint
+        // 4. Black padded thigh rest with 2 black velcro straps
+        // 5. Black padded calf/foot rest with heel strap
+        // 6. Complete Human Patient Leg (Thigh, Knee, Calf, Foot & Sock) resting on pads
         function drawCpmSimulation(kneeAngleDeg) {
             if (!ctx || !canvas) return;
 
@@ -816,205 +840,240 @@
 
             ctx.clearRect(0, 0, w, h);
 
-            // Kinematic Parameters
-            const L1_thigh = Math.min(w, h) * 0.38; // Thigh Link Length
-            const L2_tibia = Math.min(w, h) * 0.40; // Calf Link Length
+            // Kinematic Sizes
+            const L1_thigh = Math.min(w, h) * 0.40; // Length of Thigh section
+            const L2_tibia = Math.min(w, h) * 0.38; // Length of Calf section
 
-            // Hip Joint Anchor Position (Fixed on bed/left side)
-            const hipX = w * 0.20;
-            const hipY = h * 0.58;
+            // Base Rail Position (Bottom)
+            const railY = h * 0.78;
+            const pivotX = w * 0.12; // Left hinge pivot on chassis
 
-            // Thigh inclination angle from horizontal bed
-            // As knee flexes (angle increases), hip angle increases upward
-            const hipAngleRad = (20 + (kneeAngleDeg * 0.35)) * (Math.PI / 180);
+            // Knee angle math:
+            // 0° = completely flat/extended leg
+            // 120° = maximum bent knee
+            const thetaRad = (kneeAngleDeg * 0.38 + 12) * (Math.PI / 180); // Elevation angle of thigh
 
-            // Knee Joint Coordinates
-            const kneeX = hipX + L1_thigh * Math.cos(hipAngleRad);
-            const kneeY = hipY - L1_thigh * Math.sin(hipAngleRad);
+            // Knee Pivot Coordinates
+            const kneeX = pivotX + L1_thigh * Math.cos(thetaRad);
+            const kneeY = railY - L1_thigh * Math.sin(thetaRad);
 
-            // Knee Bend Angle (0° = straight leg, 120° = max bend)
+            // Slider Carriage Position on Right Rail
+            // Lower calf section slopes back down to the sliding carriage on rail
             const flexionRad = kneeAngleDeg * (Math.PI / 180);
-            const tibiaAngleRad = hipAngleRad - flexionRad;
+            const betaRad = thetaRad - flexionRad;
 
-            // Ankle Joint / Footrest Pivot Coordinates
-            const ankleX = kneeX + L2_tibia * Math.cos(tibiaAngleRad);
-            const ankleY = kneeY - L2_tibia * Math.sin(tibiaAngleRad);
+            const sliderX = kneeX + L2_tibia * Math.cos(betaRad);
+            const sliderY = kneeY - L2_tibia * Math.sin(betaRad);
 
-            // Base Rail Position
-            const railY = h * 0.88;
-
-            // --- A. BACKGROUND HOSPITAL BED & PATIENT CLOTHING ---
-            // Green Patient Trousers (matching image)
-            ctx.fillStyle = '#0f766e';
-            ctx.beginPath();
-            ctx.moveTo(hipX - 40, hipY + 80);
-            ctx.lineTo(hipX - 10, hipY - 20);
-            ctx.lineTo(hipX + (kneeX - hipX) * 0.7, kneeY + (hipY - kneeY) * 0.7 + 25);
-            ctx.lineTo(hipX - 20, hipY + 90);
-            ctx.closePath();
-            ctx.fill();
-
-            // --- B. BASE DRIVE UNIT & LINEAR RAIL (Cụm 1 - Khối đế đen & thanh ray) ---
-            // Stainless Steel Dual Rail
+            // --- 1. BASE LIGHT-GRAY/WHITE CHASSIS & MOTOR BOX (According to image_43cd3c.png) ---
+            // Main Chassis Base Frame (Light Gray / Off-white)
             ctx.fillStyle = '#cbd5e1';
-            ctx.fillRect(w * 0.35, railY - 6, w * 0.55, 12);
-            ctx.fillStyle = '#64748b';
-            ctx.fillRect(w * 0.35, railY - 2, w * 0.55, 4);
-
-            // Black Motor Base Box (Matching image)
-            const motorBoxX = ankleX - 35;
-            ctx.fillStyle = '#1e293b';
-            ctx.fillRect(motorBoxX, railY - 35, 75, 40);
-            ctx.strokeStyle = '#475569';
+            ctx.fillRect(w * 0.08, railY, w * 0.84, 28);
+            ctx.strokeStyle = '#94a3b8';
             ctx.lineWidth = 2;
-            ctx.strokeRect(motorBoxX, railY - 35, 75, 40);
-            // Motor pivot caps
-            ctx.fillStyle = '#94a3b8';
+            ctx.strokeRect(w * 0.08, railY, w * 0.84, 28);
+
+            // Ventilation slits on main chassis base (Matching image)
+            ctx.fillStyle = '#475569';
+            for (let i = 0; i < 5; i++) {
+                let ventGroupX = w * 0.48 + i * 36;
+                for (let v = 0; v < 4; v++) {
+                    ctx.fillRect(ventGroupX + v * 5, railY + 8, 2.5, 12);
+                }
+            }
+
+            // Linear Motion Guide Rail Slot inside Chassis
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(w * 0.32, railY - 4, w * 0.42, 8);
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(w * 0.32, railY - 1, w * 0.42, 2);
+
+            // White Control Motor Box at right end (Khối động cơ điều khiển màu trắng)
+            const motorBoxWidth = 85;
+            const motorBoxHeight = 45;
+            const motorBoxX = w * 0.78;
+            const motorBoxY = railY - motorBoxHeight + 10;
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(motorBoxX, motorBoxY, motorBoxWidth, motorBoxHeight);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(motorBoxX, motorBoxY, motorBoxWidth, motorBoxHeight);
+
+            // Power Socket detail on motor box (Jack nguồn điện ba chấu)
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(motorBoxX + motorBoxWidth - 18, motorBoxY + 22, 12, 14);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(motorBoxX + motorBoxWidth - 15, motorBoxY + 25, 2.5, 4);
+            ctx.fillRect(motorBoxX + motorBoxWidth - 10, motorBoxY + 25, 2.5, 4);
+
+            // Label sticker on top of motor box
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(motorBoxX + 15, motorBoxY + 6, 45, 12);
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(motorBoxX + 15, motorBoxY + 6, 45, 12);
+
+            // --- 2. SLIDING CARRIAGE (Con trượt bánh xe ở gót chân) ---
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(sliderX - 18, railY - 14, 36, 16);
+            ctx.fillStyle = '#475569';
             ctx.beginPath();
-            ctx.arc(motorBoxX + 25, railY - 15, 6, 0, Math.PI * 2);
+            ctx.arc(sliderX - 10, railY - 2, 5, 0, Math.PI * 2);
+            ctx.arc(sliderX + 10, railY - 2, 5, 0, Math.PI * 2);
             ctx.fill();
 
-            // --- C. HUMAN LEG (THIGH & CALF WITH SKIN TONE) ---
-            const skinColor = '#c28562';
-            
-            // Thigh Body
-            ctx.strokeStyle = skinColor;
-            ctx.lineWidth = 42;
+            // --- 3. PATIENT'S LEG (ĐÔI CHÂN BỆNH NHÂN THỦY LỰC SINH HỌC) ---
+            // (Rendered right under/inside pads for medical accuracy)
+            const skinTone = '#d97706'; // Warm skin tone
+            const thighSkinWidth = 36;
+            const calfSkinWidth = 30;
+
+            // Thigh Anatomy
+            ctx.strokeStyle = '#c2410c'; // Skin shadow
+            ctx.lineWidth = thighSkinWidth + 4;
             ctx.lineCap = 'round';
             ctx.beginPath();
-            ctx.moveTo(hipX, hipY);
+            ctx.moveTo(pivotX, railY - 10);
             ctx.lineTo(kneeX, kneeY);
             ctx.stroke();
 
-            // Calf Body
-            ctx.strokeStyle = skinColor;
-            ctx.lineWidth = 34;
+            ctx.strokeStyle = skinTone;
+            ctx.lineWidth = thighSkinWidth;
+            ctx.beginPath();
+            ctx.moveTo(pivotX, railY - 10);
+            ctx.lineTo(kneeX, kneeY);
+            ctx.stroke();
+
+            // Calf Anatomy
+            ctx.strokeStyle = '#c2410c';
+            ctx.lineWidth = calfSkinWidth + 4;
             ctx.beginPath();
             ctx.moveTo(kneeX, kneeY);
-            ctx.lineTo(ankleX, ankleY);
+            ctx.lineTo(sliderX, sliderY);
             ctx.stroke();
 
-            // Foot in Sock (Dark Gray Sock + Foot Plate matching image)
-            const sockAngle = tibiaAngleRad + Math.PI / 4;
-            ctx.strokeStyle = '#475569';
-            ctx.lineWidth = 26;
+            ctx.strokeStyle = skinTone;
+            ctx.lineWidth = calfSkinWidth;
             ctx.beginPath();
-            ctx.moveTo(ankleX, ankleY);
-            ctx.lineTo(ankleX + 45 * Math.cos(sockAngle), ankleY - 45 * Math.sin(sockAngle));
+            ctx.moveTo(kneeX, kneeY);
+            ctx.lineTo(sliderX, sliderY);
             ctx.stroke();
 
-            // Footrest Heel Plate Bracket (Cụm 2 - Con trượt gót chân)
-            ctx.fillStyle = '#334155';
+            // Patient Foot with Sock (Bàn chân đi tất xám)
+            const footAngle = betaRad - Math.PI / 2 + 0.3;
+            ctx.strokeStyle = '#64748b'; // Sock color
+            ctx.lineWidth = 22;
             ctx.beginPath();
-            ctx.moveTo(ankleX - 15, ankleY + 25);
-            ctx.lineTo(ankleX + 50 * Math.cos(sockAngle), ankleY - 50 * Math.sin(sockAngle));
-            ctx.lineTo(ankleX + 60 * Math.cos(sockAngle) + 10, ankleY - 50 * Math.sin(sockAngle) + 15);
-            ctx.lineTo(ankleX + 10, ankleY + 30);
-            ctx.closePath();
+            ctx.moveTo(sliderX, sliderY);
+            ctx.lineTo(sliderX + 45 * Math.cos(footAngle), sliderY - 45 * Math.sin(footAngle));
+            ctx.stroke();
+
+            // Foot Toes cap (Trắng nhẹ gót/mũi tất)
+            ctx.fillStyle = '#e2e8f0';
+            ctx.beginPath();
+            ctx.arc(sliderX + 45 * Math.cos(footAngle), sliderY - 45 * Math.sin(footAngle), 10, 0, Math.PI * 2);
             ctx.fill();
 
-            // --- D. STAINLESS STEEL CPM FRAME & LEATHER PADDINGS (Cụm 3 - Khung máy) ---
-            // 1. Steel Tubular Support Rods (Thanh kim loại mạ chrome sáng)
-            ctx.strokeStyle = '#e2e8f0';
-            ctx.lineWidth = 8;
-            ctx.lineCap = 'round';
-            
-            // Thigh Frame Rod
+            // Patient Shorts (Quần đùi bệnh nhân màu xanh lá y tế)
+            ctx.strokeStyle = '#047857';
+            ctx.lineWidth = 44;
             ctx.beginPath();
-            ctx.moveTo(hipX - 20, hipY + 15);
-            ctx.lineTo(kneeX - 5, kneeY + 5);
+            ctx.moveTo(pivotX - 25, railY + 5);
+            ctx.lineTo(pivotX + (kneeX - pivotX) * 0.45, railY - (railY - kneeY) * 0.45);
             ctx.stroke();
 
-            // Calf Frame Rod
-            ctx.beginPath();
-            ctx.moveTo(kneeX + 5, kneeY + 5);
-            ctx.lineTo(ankleX, ankleY + 10);
-            ctx.stroke();
+            // --- 4. BLACK PADDED SUPPORT PLATES & VELCRO STRAPS (Theo hình ảnh máy CPM) ---
+            // A. Thigh Support Cushion (Đệm da đen đỡ đùi)
+            drawPaddedPlate(pivotX, railY - 10, kneeX, kneeY, 40, '#1e293b');
+            // Two Black Velcro Straps on Thigh Cushion (2 dây đai đen giữ đùi)
+            drawVelcroStrap(pivotX + (kneeX - pivotX) * 0.35, railY - 10 - (railY - 10 - kneeY) * 0.35, thetaRad, 48);
+            drawVelcroStrap(pivotX + (kneeX - pivotX) * 0.75, railY - 10 - (railY - 10 - kneeY) * 0.75, thetaRad, 48);
 
-            // Steel inner highlight line
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(hipX - 20, hipY + 13);
-            ctx.lineTo(kneeX - 5, kneeY + 3);
-            ctx.moveTo(kneeX + 5, kneeY + 3);
-            ctx.lineTo(ankleX, ankleY + 8);
-            ctx.stroke();
+            // B. Calf & Foot Support Cushion (Đệm da đen đỡ cẳng chân)
+            drawPaddedPlate(kneeX, kneeY, sliderX, sliderY, 34, '#1e293b');
+            // Heel Strap (Dây đai giữ gót chân)
+            drawVelcroStrap(kneeX + (sliderX - kneeX) * 0.85, kneeY - (kneeY - sliderY) * 0.85, betaRad, 44);
 
-            // 2. Leather Padded Straps with Rivets (Ống bọc da đen có khuy bạc)
-            // Thigh Leather Cuff
-            const thighMidX = (hipX + kneeX) / 2;
-            const thighMidY = (hipY + kneeY) / 2;
-            drawLeatherCuff(thighMidX, thighMidY, hipAngleRad, 65, 30);
-
-            // Calf Leather Cuff
-            const calfMidX = (kneeX + ankleX) / 2;
-            const calfMidY = (kneeY + ankleY) / 2;
-            drawLeatherCuff(calfMidX, calfMidY, tibiaAngleRad, 75, 26);
-
-            // --- E. KNEE JOINT ROTATIONAL AXIS & ANGLE OVERLAY ---
-            // Main Knee Pivot Joint (Khớp gối xoay chính)
+            // C. Dual Round Black Knee Hinge Pivot (Khớp gối màu đen bo tròn)
             ctx.fillStyle = '#0f172a';
             ctx.beginPath();
-            ctx.arc(kneeX, kneeY, 15, 0, Math.PI * 2);
+            ctx.arc(kneeX, kneeY, 18, 0, Math.PI * 2);
             ctx.fill();
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 3;
+            ctx.stroke();
 
-            ctx.fillStyle = '#94a3b8';
+            ctx.fillStyle = '#334155';
             ctx.beginPath();
-            ctx.arc(kneeX, kneeY, 9, 0, Math.PI * 2);
+            ctx.arc(kneeX, kneeY, 10, 0, Math.PI * 2);
             ctx.fill();
 
-            ctx.fillStyle = '#0284c7';
+            ctx.fillStyle = '#cbd5e1';
             ctx.beginPath();
             ctx.arc(kneeX, kneeY, 4, 0, Math.PI * 2);
             ctx.fill();
 
-            // Angle Visualizer Arc
+            // --- 5. ANGLE DEGREE INDICATOR ARC & BADGE ---
             ctx.strokeStyle = '#38bdf8';
             ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.arc(kneeX, kneeY, 40, -hipAngleRad, -tibiaAngleRad, true);
+            ctx.arc(kneeX, kneeY, 36, -thetaRad, -betaRad, true);
             ctx.stroke();
 
-            // Angle Label Badge
+            // Floating Angle Badge
             ctx.fillStyle = '#0f172a';
-            ctx.fillRect(kneeX - 22, kneeY - 42, 44, 20);
-            ctx.strokeStyle = '#38bdf8';
-            ctx.lineWidth = 1;
-            ctx.strokeRect(kneeX - 22, kneeY - 42, 44, 20);
+            ctx.fillRect(kneeX - 22, kneeY - 45, 44, 20);
+            ctx.strokeStyle = '#0284c7';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(kneeX - 22, kneeY - 45, 44, 20);
 
             ctx.fillStyle = '#38bdf8';
-            ctx.font = 'black 12px font-mono, sans-serif';
+            ctx.font = 'bold 12px font-mono, sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText(`${Math.round(kneeAngleDeg)}°`, kneeX, kneeY - 28);
+            ctx.fillText(`${Math.round(kneeAngleDeg)}°`, kneeX, kneeY - 31);
             ctx.textAlign = 'start';
         }
 
-        // Helper to draw realistic leather pads with silver rivets
-        function drawLeatherCuff(x, y, angleRad, width, height) {
-            ctx.save();
-            ctx.translate(x, y);
-            ctx.rotate(-angleRad);
+        // Helper to draw black padded cushions
+        function drawPaddedPlate(x1, y1, x2, y2, thickness, color) {
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const angle = Math.atan2(dy, dx);
+            const dist = Math.hypot(dx, dy);
 
-            // Dark leather pad
-            ctx.fillStyle = '#1e293b';
-            ctx.fillRect(-width / 2, -height / 2, width, height);
+            ctx.save();
+            ctx.translate(x1, y1);
+            ctx.rotate(angle);
+
+            ctx.fillStyle = color;
+            ctx.fillRect(10, -thickness / 2, dist - 20, thickness);
             ctx.strokeStyle = '#475569';
             ctx.lineWidth = 2;
-            ctx.strokeRect(-width / 2, -height / 2, width, height);
+            ctx.strokeRect(10, -thickness / 2, dist - 20, thickness);
 
-            // Silver rivets/buttons (Khuy đinh kim loại)
-            ctx.fillStyle = '#cbd5e1';
+            // Stitching/texture lines
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 1;
             ctx.beginPath();
-            ctx.arc(-width / 2 + 10, -height / 2 + 7, 3, 0, Math.PI * 2);
-            ctx.arc(width / 2 - 10, -height / 2 + 7, 3, 0, Math.PI * 2);
-            ctx.arc(-width / 2 + 10, height / 2 - 7, 3, 0, Math.PI * 2);
-            ctx.arc(width / 2 - 10, height / 2 - 7, 3, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.moveTo(15, 0);
+            ctx.lineTo(dist - 15, 0);
+            ctx.stroke();
 
-            // Black tightening knob (Núm vặn vặn điều chỉnh)
+            ctx.restore();
+        }
+
+        // Helper to draw black velcro straps
+        function drawVelcroStrap(x, y, angleRad, height) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(-angleRad + Math.PI / 2);
+
             ctx.fillStyle = '#0f172a';
-            ctx.fillRect(-6, height / 2, 12, 8);
+            ctx.fillRect(-6, -height / 2, 12, height);
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(-6, -height / 2, 12, height);
 
             ctx.restore();
         }
